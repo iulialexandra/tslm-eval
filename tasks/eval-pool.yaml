@@ -1,0 +1,52 @@
+# The pool of evaluation workers: a SkyPilot cluster that does nothing until
+# worker jobs are submitted to it with `sky exec`.
+#
+# Setup runs once, when the cluster is created. Worker jobs that arrive later
+# start within seconds, because the code is already installed.
+#
+# On a GPU cloud `resources` changes, for example
+#   resources: {accelerators: H200:1, use_spot: true}
+# together with the same accelerator in tasks/eval-worker.yaml, so that every
+# worker job gets a GPU of its own. The line of the setup that installs the
+# CPU-only build of PyTorch goes, and the store becomes a bucket or a shared
+# volume instead of a host folder.
+name: eval-pool
+num_nodes: 3
+
+resources:
+  infra: kubernetes
+  cpus: 2
+  memory: 2+
+
+workdir: .
+
+# The first install is the CPU-only build of PyTorch, which is a third of the
+# size of the default build. The package then finds PyTorch installed. The
+# line before it only applies in local mode, where /pip-cache is mounted.
+setup: |
+  if [ -d /pip-cache ]; then sudo chmod 1777 /pip-cache && export PIP_CACHE_DIR=/pip-cache; fi
+  pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+  pip install --quiet -e .
+
+# Local mode only. The store is the folder that scripts/cluster.sh put into the
+# node. The second folder keeps downloaded packages on the node, so that a pool
+# that is created again does not download them again.
+config:
+  kubernetes:
+    pod_config:
+      spec:
+        containers:
+          - volumeMounts:
+              - mountPath: /store
+                name: store
+              - mountPath: /pip-cache
+                name: pip-cache
+        volumes:
+          - name: store
+            hostPath:
+              path: /store
+              type: Directory
+          - name: pip-cache
+            hostPath:
+              path: /var/cache/tslm-eval-pip
+              type: DirectoryOrCreate

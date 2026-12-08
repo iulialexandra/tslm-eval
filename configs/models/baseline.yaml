@@ -1,0 +1,9 @@
+# The rule-based reference model, which `tslm-eval register` puts into the
+# registry under the run `baseline`. It has no weights, so there is no
+# checkpoint file to give.
+#
+#   tslm-eval register --config configs/models/baseline.yaml
+---
+run: baseline
+model:
+  class_path: tslm_eval.timeseries.models.networks.Baseline

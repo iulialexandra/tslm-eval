@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tslm-eval"
+version = "0.3.0"
+description = "Distributed evaluation of time-series language models on SkyPilot (proof of concept)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.3",
+    "numpy>=1.24",
+    "jsonargparse[omegaconf,signatures]>=4.49",
+    "pyyaml>=6",
+    "loguru>=0.7",
+    "typing-extensions>=4.4",
+]
+
+[project.optional-dependencies]
+# Only the machine that launches jobs needs SkyPilot. Workers do not.
+sky = ["skypilot[kubernetes]>=0.14,<0.15"]
+lint = ["ruff>=0.8"]
+typecheck = ["pyright>=1.1.390", "pytest>=8"]
+test = ["pytest>=8", "pytest-cov>=5"]
+dev = ["ruff>=0.8", "pyright>=1.1.390", "pytest>=8", "pytest-cov>=5", "nox>=2024.10"]
+
+[project.scripts]
+tslm-eval = "tslm_eval.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+    "A", # flake8-builtins
+    "B", # flake8-bugbear
+    "C", # comprehensions and complexity
+    "D", # pydocstyle
+    "E", # pycodestyle
+    "F", # pyflakes
+    "I", # isort
+    "N", # pep8-naming
+    "W", # pycodestyle (warnings)
+]
+ignore = ["D401"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-bugbear]
+# A default of the interface that the command line shows and overrides. It is
+# a frozen dataclass, so sharing one instance between calls is safe.
+extend-immutable-calls = ["tslm_eval.core.data.dataloaders.DataLoader"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["tslm_eval", "tests"]
+
+[tool.pyright]
+pythonVersion = "3.10"
+include = ["src", "tests", "noxfile.py"]
+exclude = ["**/__pycache__", ".nox", ".venv"]
+# The target of a sample holds the fields of its task. Reading a field that the
+# task does not have is a data error, which should raise where it happens.
+reportTypedDictNotRequiredAccess = false
+
+[tool.pytest.ini_options]
+addopts = ["--color=yes", "--strict-markers", "--durations=5"]
+minversion = "8.0"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["tslm_eval"]
+
+[tool.coverage.report]
+show_missing = true

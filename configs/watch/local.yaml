@@ -1,0 +1,10 @@
+# The watcher with workers as processes on this machine. This is also what
+# `tslm-eval watch` does without a configuration file.
+#
+#   tslm-eval watch --config configs/watch/local.yaml
+---
+backend:
+  class_path: tslm_eval.core.backends.LocalBackend
+  init_args:
+    sim_ms: ${oc.env:SIM_MS, 0}
+    idle_exit: 2.0

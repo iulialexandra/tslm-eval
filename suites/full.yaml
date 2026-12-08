@@ -1,0 +1,10 @@
+# The full suite: every sample of every benchmark, one benchmark per task type.
+# Run it on selected checkpoints after training.
+name: full
+shard_size: 50
+benchmarks:
+  - {name: forecast,  dataset: synth/forecast@1.0.0}
+  - {name: shapes,    dataset: synth/shapes@1.0.0}
+  - {name: anomaly,   dataset: synth/anomaly@1.0.0}
+  - {name: localize,  dataset: synth/localize@1.0.0}
+  - {name: signal-qa, dataset: synth/signal-qa@1.0.0}

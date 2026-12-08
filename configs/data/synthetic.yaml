@@ -1,0 +1,20 @@
+# The benchmark datasets that `tslm-eval prepare` writes into the store: one
+# generated dataset per task type. A dataset version is written once and never
+# changed, so a new VERSION gives new data under a new name.
+#
+#   tslm-eval prepare --config configs/data/synthetic.yaml
+---
+datasets:
+  - class_path: tslm_eval.timeseries.data.datasets.ForecastDataset
+    init_args: &DATASET_ARGS
+      version: ${oc.env:VERSION, 1.0.0}
+      split: test
+      n_samples: ${oc.env:N_SAMPLES, 400}
+  - class_path: tslm_eval.timeseries.data.datasets.ShapesDataset
+    init_args: *DATASET_ARGS
+  - class_path: tslm_eval.timeseries.data.datasets.AnomalyDataset
+    init_args: *DATASET_ARGS
+  - class_path: tslm_eval.timeseries.data.datasets.LocalizeDataset
+    init_args: *DATASET_ARGS
+  - class_path: tslm_eval.timeseries.data.datasets.SignalQADataset
+    init_args: *DATASET_ARGS

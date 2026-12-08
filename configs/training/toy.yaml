@@ -1,0 +1,22 @@
+# The toy training job. The values come from the environment, so the SkyPilot
+# task in tasks/train.yaml sets them with `envs` and `--env`.
+#
+#   tslm-eval train --config configs/training/toy.yaml
+#   EPOCHS=4 tslm-eval train --config configs/training/toy.yaml
+---
+trainer:
+  class_path: tslm_eval.timeseries.training.ToyTrainer
+  init_args:
+    run: ${oc.env:RUN, demo}
+    epochs: ${oc.env:EPOCHS, 8}
+    suite: ${oc.env:SUITE, smoke}
+    n_train: 200
+    steps_per_epoch: 10
+    learning_rate: 0.1
+    epoch_seconds: ${oc.env:EPOCH_SECONDS, 0}
+    fault_from: ${oc.env:FAULT_FROM, null}
+model:
+  class_path: tslm_eval.timeseries.models.networks.ToyTSLM
+  init_args:
+    lags: 48
+    horizon: 24

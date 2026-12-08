@@ -1,0 +1,11 @@
+# A checkpoint of the toy model that was saved outside the registry, for
+# example by another training script. The weights are a `state_dict` file.
+#
+#   RUN=imported tslm-eval register --config configs/models/toy.yaml --checkpoint weights.pt
+---
+run: ${oc.env:RUN, imported}
+model:
+  class_path: tslm_eval.timeseries.models.networks.ToyTSLM
+  init_args:
+    lags: 48
+    horizon: 24

@@ -1,0 +1,12 @@
+# The watcher with workers as jobs on a SkyPilot cluster, which it launches
+# from tasks/eval-pool.yaml when the first request arrives.
+#
+#   tslm-eval watch --config configs/watch/skypilot.yaml --prune true
+---
+backend:
+  class_path: tslm_eval.core.backends.skypilot.SkyPilotBackend
+  init_args:
+    cluster: eval-pool
+    sim_ms: ${oc.env:SIM_MS, 20}
+    worker_idle_exit: 15.0
+    idle_minutes: 10

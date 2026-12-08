@@ -1,0 +1,52 @@
+# The toy training job. It stands in for the real training setup, which is
+# assumed to exist and to be launched with SkyPilot in the same way.
+#
+# Training and evaluation share nothing but the store. This job saves
+# checkpoints there and leaves evaluation requests. It runs no evaluation, it
+# waits for none, and it needs no SkyPilot credentials.
+name: train
+
+resources:
+  infra: kubernetes
+  cpus: 1
+  memory: 1+
+
+workdir: .
+
+# The first install is the CPU-only build of PyTorch, as in tasks/eval-pool.yaml.
+setup: |
+  if [ -d /pip-cache ]; then sudo chmod 1777 /pip-cache && export PIP_CACHE_DIR=/pip-cache; fi
+  pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+  pip install --quiet -e .
+
+# configs/training/toy.yaml reads these values from the environment.
+envs:
+  RUN: demo
+  EPOCHS: "8"
+  EPOCH_SECONDS: "10"   # pretend an epoch takes this long
+  FAULT_FROM: "7"       # inject the labelling bug from this epoch on
+
+run: |
+  python -m tslm_eval --store /store train --config configs/training/toy.yaml
+
+# Local mode only: the store and the folder with downloaded packages, as in
+# tasks/eval-pool.yaml.
+config:
+  kubernetes:
+    pod_config:
+      spec:
+        containers:
+          - volumeMounts:
+              - mountPath: /store
+                name: store
+              - mountPath: /pip-cache
+                name: pip-cache
+        volumes:
+          - name: store
+            hostPath:
+              path: /store
+              type: Directory
+          - name: pip-cache
+            hostPath:
+              path: /var/cache/tslm-eval-pip
+              type: DirectoryOrCreate

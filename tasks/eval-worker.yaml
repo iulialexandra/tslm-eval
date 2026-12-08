@@ -1,0 +1,18 @@
+# One evaluation worker, submitted to the pool with `sky exec`.
+#
+# The worker takes units from the queue in the store until there is nothing
+# left to take, then exits and frees its CPU. The watcher never submits more
+# workers than the pool has room for: one per CPU here, one per GPU on a pool
+# with GPUs, where this task asks for the same accelerator as the pool.
+name: eval-worker
+
+resources:
+  cpus: 1
+
+envs:
+  SIM_MS: "0"       # pretend the model needs this long per sample
+  IDLE_EXIT: "15"   # leave after the queue has been empty for this many seconds
+
+run: |
+  cd ~/sky_workdir
+  python -m tslm_eval --store /store worker --sim_ms "$SIM_MS" --idle_exit "$IDLE_EXIT"

@@ -1,0 +1,11 @@
+# The small suite that runs on every checkpoint during training.
+# It uses the first 100 samples of each benchmark, which are the first two
+# shards of the full suite. A later full evaluation reuses these results.
+name: smoke
+shard_size: 50
+benchmarks:
+  - {name: forecast,  dataset: synth/forecast@1.0.0,  limit: 100}
+  - {name: shapes,    dataset: synth/shapes@1.0.0,    limit: 100}
+  - {name: anomaly,   dataset: synth/anomaly@1.0.0,   limit: 100}
+  - {name: localize,  dataset: synth/localize@1.0.0,  limit: 100}
+  - {name: signal-qa, dataset: synth/signal-qa@1.0.0, limit: 100}
